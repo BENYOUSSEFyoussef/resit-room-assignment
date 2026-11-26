@@ -1,0 +1,7 @@
+# Time-slot group G1: one program per line, in solving order (path  name). Real data files are not public.
+data/LMI_M_SM01.txt LMI_M_SM01
+data/LPC_P_SM01.txt LPC_P_SM01
+data/LIA_SM03.txt LIA_SM03
+data/LPC_C_SM03.txt LPC_C_SM03
+data/LB_SM05.txt LB_SM05
+data/LG_SM05.txt LG_SM05

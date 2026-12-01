@@ -1,7 +1,7 @@
 # compiled classes
 out/
 *.class
-# real student data must never be committed (only the synthetic example is public)
+# real student data must never be committed (only the invented example is public)
 data/*.txt
 data/*.csv
 data/*.xls*

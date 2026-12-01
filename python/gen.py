@@ -1,4 +1,4 @@
-"""Synthetic resit instances in the authors' file format (one binary module vector per line).
+"""Invented resit instances in the authors' file format (one binary module vector per line).
 
 Two generators:
   * random   : each student fails module m independently with probability p_m (all-zero vectors dropped);

@@ -6,10 +6,8 @@ Source code of the paper
 
 The repository contains the four metaheuristics of the paper (ACO, SA, GA, GA+HC, in Java), which
 assign all the programs of a time slot together, the adaptive room-reduction joint simulated
-annealing (ARR-JSA, in Java), the greedy algorithm and the GRASP of Lemos et al. (2019) adapted to
-the joint model (in Java, for the comparison given in the response to the reviewers), the exact
-model (joint BILP, solved with CP-SAT or CPLEX, and its LP relaxation), the scripts used for the
-statistics, and a synthetic example instance. The real resit data of the faculty are not included
+annealing (ARR-JSA, in Java), the exact model (joint BILP, solved with CP-SAT or CPLEX, and its LP
+relaxation), the scripts used for the statistics, and a small example instance with invented data. The real resit data of the faculty are not included
 (see *Data* below).
 
 ## Contents
@@ -22,7 +20,6 @@ statistics, and a synthetic example instance. The real resit data of the faculty
 | `java/src/ga/GAConjoint.java`, `ExperimentGAJoint.java` | GA and GA+HC on the complete model of a time slot (`-Dmethod=GA` or `-Dmethod=GAHC`), and their 30 seeded runs. |
 | `java/src/sa/RecuitSimuleARRConjoint.java`, `ExperimentARRJSA.java` | ARR-JSA (Section 4.6, Algorithm 6), its 30 seeded runs and the options of the ablation study. |
 | `java/src/aco`, `sa`, `ga`, `gahc` (other files) | `RoomConfig` (room capacities, number of modules), `Group` (sub-profile) and `Executable*` (reading of the data files, profile aggregation and splitting) of each package; the sequential versions of the methods (`ACO`, `RecuitSimule`, `GeneticAlgorithm`, `GeneticHillClimbing`, run by `Experiment*` and `runall/RunAll`), in which the programs are solved one after the other with blocked rooms, used in the first revision and kept for reference; `ExperimentJSA` (ARR-JSA without its adaptive choice of the operators). |
-| `java/src/sa/GraspConjoint.java`, `ExperimentGRASP.java` | Greedy algorithm and GRASP of Lemos et al. (2019), adapted to the joint model, and their seeded runs (comparison with existing room assignment methods given in the response to the reviewers, not reported in the paper). |
 | `python/analyze_joint.py` | Statistics of Tables 4 to 8 and of the sensitivity analysis: means, standard deviations, runs reaching the optimum, optimality gaps, Wilcoxon signed-rank tests (and Mann-Whitney U tests as a check) with Holm correction. |
 | `python/exact_cpsat.py` | Exact solution of the joint BILP with OR-Tools CP-SAT, as in Section 5.3 of the paper (`--mode joint`), LP relaxation bound with GLOP (`--mode lp`), and exact solution of each program one after the other with blocked rooms (`--mode sequential`). |
 | `python/cplex_exact.py` | The same joint BILP and LP bound solved with IBM CPLEX (requires the full CPLEX). |
@@ -31,9 +28,9 @@ statistics, and a synthetic example instance. The real resit data of the faculty
 | `python/per_period_bound.py` | Lower bound of the limitations paragraph of the Conclusion, also used for the comparison with per-period assignment (response to the reviewers, Major Issue 8): minimum number of rooms when each program only has to seat its largest module, valid for any assignment. |
 | `python/analyze.py` | Generic statistics of a set of results files (means, standard deviations, pairwise Wilcoxon and Mann-Whitney tests with Holm correction). |
 | `python/prepare_data.py` | Conversion of the faculty's resit lists (CSV exports) into the binary files, with removal of all identifying columns (see *Data preparation*). |
-| `python/gen.py` | Generator of synthetic instances in the same file format. |
-| `groups/` | One file per time-slot group, listing its programs. `G1`-`G4` are the groups of the paper (data not public); `example.txt` uses the synthetic data. |
-| `data/example/` | Synthetic instance (random data, 5 programs, 340 students). |
+| `python/gen.py` | Generator of the invented example instance, in the same file format. |
+| `groups/` | One file per time-slot group, listing its programs. `G1`-`G4` are the groups of the paper (data not public); `example.txt` uses the invented data. |
+| `data/example/` | Example instance with invented data (random module vectors, 5 programs, 340 students). |
 | `data/example_raw/` | Fictitious resit list in the format of the faculty's exports (invented names and codes), to illustrate the data preparation. |
 | `results/` | Output folder of the experiments; `sensitivity.md` gives the results of the parameter sensitivity analysis. |
 
@@ -55,7 +52,6 @@ statistics, and a synthetic example instance. The real resit data of the faculty
 | Limiting case without seat reuse (Table 7) | `python/degenerate.py`, `python/exact_degenerate.py`, and the experiment programs run on `groups/deg_G*.txt` with `-Dtag=_deg`. |
 | Ablation study (Section 5.5, Table 8) | `ExperimentARRJSA` with `-Dreuse=false` (without dynamic seat reuse: `Group.reutilisationDesPlaces`), `-Daggregate=false` (without profile aggregation: one item per student) or `-Dexclusive=false` (without program exclusivity: the programs are merged into one, with the same number of iterations; the column `shared_rooms` counts the rooms given to several programs). |
 | Limitations (paragraph of the Conclusion) | `python/order_study.py` (every order, exact solution of each program), `python/per_period_bound.py` (lower bound). |
-| Comparison with existing methods (response to the reviewers) | `sa/GraspConjoint.java` run by `ExperimentGRASP` (greedy algorithm: `-Drcl=0 -Diters=1 -Dls=false`; GRASP: default settings, or `-Diters=3000`), `python/per_period_bound.py` for the per-period assignment. |
 | Parameters (Table 2) | Constants at the top of each algorithm class. |
 
 ## Data preparation
@@ -100,7 +96,7 @@ Compile (from the repository root):
 javac -encoding UTF-8 -d out java/src/aco/*.java java/src/sa/*.java java/src/ga/*.java java/src/gahc/*.java java/src/runall/*.java
 ```
 
-Run the experiment of one method (30 runs, seeds 1 to 30) on the synthetic example:
+Run the experiment of one method (30 runs, seeds 1 to 30) on the invented example:
 
 ```
 java -cp out sa.ExperimentARRJSA groups/example.txt
@@ -170,16 +166,6 @@ Limitations (effect of the program order on a sequential decomposition, lower bo
 ```
 python python/order_study.py groups/example.txt --rule arbitrary
 python python/per_period_bound.py groups/example.txt --seats
-```
-
-Comparison with existing methods: greedy algorithm and GRASP of Lemos et al. adapted to the joint
-model, and per-period assignment:
-
-```
-java -Dname=Greedy -Drcl=0 -Diters=1 -Dls=false -Druns=1 -cp out sa.ExperimentGRASP groups/example.txt
-java -cp out sa.ExperimentGRASP groups/example.txt                                   # 1000 iterations
-java -Diters=3000 -Dname=GRASP_3000 -cp out sa.ExperimentGRASP groups/example.txt
-python python/per_period_bound.py groups/example.txt
 ```
 
 Statistics (after running the experiments of the paper on G1 to G4):
